@@ -10,3 +10,7 @@ docker/nginx/logs/
 # Configuración sensible (opcional)
 .env
 config.php
+
+# Archivos con credenciales (no subir)
+docker/www/Servicios/db.php
+docker/www/Servicios/compruebalogin.php
