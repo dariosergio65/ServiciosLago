@@ -1,19 +1,23 @@
-FROM php:7.4-fpm
+FROM php:8.3-fpm
 
 # Instalar extensiones necesarias
 RUN apt-get update && apt-get install -y \
     libcurl4-openssl-dev \
-    && docker-php-ext-install mysqli curl pdo_mysql
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libzip-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install gd mysqli pdo_mysql zip curl
 
 # Configurar zona horaria
 RUN echo "date.timezone = America/Argentina/Buenos_Aires" > /usr/local/etc/php/conf.d/timezone.ini
 
-# Configurar charset latin1 (como el servidor)
-RUN echo "default_charset = ISO-8859-1" > /usr/local/etc/php/conf.d/charset.ini
+# Configurar charset (igual que producción)
+RUN echo "default_charset = UTF-8" > /usr/local/etc/php/conf.d/charset.ini
 
-# Forzar mbstring a usar ISO-8859-1
-RUN echo "mbstring.internal_encoding = ISO-8859-1" >> /usr/local/etc/php/conf.d/charset.ini \
-    && echo "mbstring.http_input = ISO-8859-1" >> /usr/local/etc/php/conf.d/charset.ini \
-    && echo "mbstring.http_output = ISO-8859-1" >> /usr/local/etc/php/conf.d/charset.ini
+# Para que los errores se muestren en desarrollo (opcional)
+RUN echo "display_errors = On" >> /usr/local/etc/php/conf.d/errors.ini
+RUN echo "error_reporting = E_ALL" >> /usr/local/etc/php/conf.d/errors.ini
 
 WORKDIR /var/www/html

@@ -1,21 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="ISO-8859-1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SERVICIOS LAGO</title>
-    <!-- BOOTSTRAP 4 -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
-
-    <!-- FONT AWESOME 5 -->
-    <script src="https://kit.fontawesome.com/7c61217b20.js" crossorigin="anonymous"></script>
-</head>
-<body>
-
 <?php
 // ============================================
-// DETECCIÓN DE ENTORNO (LOCAL vs PRODUCCIÓN)
+// 1. PRIMERO: TODO EL PHP (HEADERS Y LÃ“GICA)
 // ============================================
+
+// Forzar charset UTF-8 (DEBE IR ANTES DE CUALQUIER HTML)
+header('Content-Type: text/html; charset=UTF-8');
+
+// Detectar entorno
 $isLocal = in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost:8085', '127.0.0.1:8085']);
 
 if ($isLocal) {
@@ -24,9 +15,7 @@ if ($isLocal) {
     $base_url = 'https://lagoelectromecanica.com';
 }
 
-// ============================================
-// LOGIC DE USUARIO
-// ============================================
+// LÃ³gica de usuario
 if (isset($_SESSION['ingresado'])) {
     $usuario = $_SESSION['ingresado'];
 }
@@ -41,6 +30,18 @@ if (isset($usuario)) {
     }
 }
 ?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SERVICIOS LAGO</title>
+    <!-- BOOTSTRAP 4 -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <!-- FONT AWESOME 5 -->
+    <script src="https://kit.fontawesome.com/7c61217b20.js" crossorigin="anonymous"></script>
+</head>
+<body>
 
 <nav class="navbar navbar-dark bg-dark">
     <div class="container">
@@ -53,7 +54,7 @@ if (isset($usuario)) {
             </button>
             <div class="dropdown-menu">
                 <a class="dropdown-item" href="<?= $base_url ?>/Servicios/Modif/cambiaclave.php">Cambiar clave</a>
-                <a class="dropdown-item" href="<?= $base_url ?>/Servicios/cierre.php" style="color:red;">Cerrar Sesión</a>
+                <a class="dropdown-item" href="<?= $base_url ?>/Servicios/cierre.php" style="color:red;">Cerrar SesiÃ³n</a>
             </div>
         </div>
     </div>

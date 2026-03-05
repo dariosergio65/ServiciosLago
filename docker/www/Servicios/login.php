@@ -25,7 +25,7 @@ include ("includes/header.php"); ?>
             <h4>Usuario:</h4>
             <input type="text" class="form-control" name="usuario">
             <br><br>
-            <h4>Contraseña:</h4>
+            <h4>ContraseÃ±a:</h4>
             <input type="password" class="form-control" name="clave">
         </div>
         <div class="panel-footer">

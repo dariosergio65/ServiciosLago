@@ -1,14 +1,9 @@
 <?php //include ("db.php"); ?>
 <?php date_default_timezone_set('America/Argentina/Buenos_Aires');
  //me da la hora argentina independiente del servidor ?>
-
 <?php 	
-
 include ("includes/header.php"); 
-
 ?>
-
-
 
 <div class="container p-4 col-3">
 
@@ -45,10 +40,6 @@ include ("includes/header.php");
 	</div>
 
 </div>
-
-
-
-
 
 <?php include ("includes/footer.php"); ?>
 
