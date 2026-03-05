@@ -1,0 +1,12 @@
+# Docker - datos y logs
+docker/db_data/
+docker/nginx/logs/
+
+# Archivos temporales
+*.log
+*.tmp
+.DS_Store
+
+# Configuración sensible (opcional)
+.env
+config.php

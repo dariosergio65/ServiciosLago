@@ -1,0 +1,54 @@
+services:
+  db:
+    image: mariadb:10.5
+    #container_name: servicios_nginx_db
+    restart: no
+    environment:
+      MYSQL_ROOT_PASSWORD: Tq63dsAm6No8
+      MYSQL_DATABASE: lagoelec_service
+      MYSQL_USER: lagoelec_dario
+      MYSQL_PASSWORD: Tq63dsAm6No8
+    ports:
+      - "3310:3306"
+    volumes:
+      - servicios_nginx_db_data:/var/lib/mysql
+    command:
+      - --character-set-server=latin1
+      - --collation-server=latin1_swedish_ci
+
+  php:
+    build: ./php
+    #container_name: servicios_nginx_db
+    restart: no
+    volumes:
+      - ./www:/var/www/html
+    depends_on:
+      - db
+
+  nginx:
+    image: nginx:1.24
+    #container_name: servicios_nginx_db
+    restart: no
+    ports:
+      - "8085:80"
+    volumes:
+      - ./www:/var/www/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    #c  ontainer_name: servicios_nginx_db
+    restart: no
+    ports:
+      - "8086:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: lagoelec_dario
+      PMA_PASSWORD: Tq63dsAm6No8
+    depends_on:
+      - db
+
+volumes:
+  servicios_nginx_db_data:
