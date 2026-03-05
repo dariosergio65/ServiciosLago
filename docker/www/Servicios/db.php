@@ -1,56 +1,39 @@
 <?php
+if (!session_status()) {
+    session_start();
+}
 
+// ============================================
+// DETECCIÓN DE ENTORNO (LOCAL vs PRODUCCIÓN)
+// ============================================
+$isLocal = in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost:8085', '127.0.0.1:8085']);
 
+if ($isLocal) {
+    // ---------- MODO LOCAL (DOCKER) ----------
+    $db_host = 'db';                       // nombre del servicio MySQL
+    $db_nombre = 'lagoelec_service';
+    $db_usuario = 'lagoelec_dario';
+    $db_contra = 'Tq63dsAm6No8';
+} else {
+    // ---------- MODO PRODUCCIÓN (lagoelectromecanica.com) ----------
+    $db_host = 'localhost';                 // o el host que uses en el servidor
+    $db_nombre = 'lagoelec_service';         // nombre real de la BD
+    $db_usuario = 'lagoelec_dario';          // usuario real
+    $db_contra = 'Tq63dsAm6No8';       // ? cambiá por la del servidor
+}
 
-if (!session_status()){ session_start(); }
+// ============================================
+// CONEXIÓN CON MYSQLI
+// ============================================
+$conn = mysqli_connect($db_host, $db_usuario, $db_contra, $db_nombre);
 
-//session_start();
+if (!$conn) {
+    die("Error de conexión: " . mysqli_connect_error());
+}
 
-//session_destroy();
+// Para acentos y eñes (coherente con el servidor)
+mysqli_query($conn, "SET NAMES 'latin1'");
 
-//echo "cargada";
-
-
-
-//$db_host="localhost:3306";
-
-//$db_nombre="task";
-
-//$db_usuario="root";
-
-//$db_contra="";
-
-
-
-//$conn = mysqli_connect($db_host,$db_usuario,$db_contra,$db_nombre);
-
-
-
-
-
-$db_host="localhost";
-
-//$db_nombre="id21033861_proyecto";
-$db_nombre="lagoelec_service";
-
-//$db_usuario="id21033861_dario";
-$db_usuario="lagoelec_dario";
-
-//$db_contra="Tronic123$";
-$db_contra="Tq63dsAm6No8";
-
-
-
-$conn = mysqli_connect($db_host,$db_usuario,$db_contra,$db_nombre);
-
-
-
-// esto es para los acentos y eÃ±es
-
-mysqli_query($conn,"SET NAMES 'utf8'");
-
-
-
-
-
+// Para verificar (opcional, comentar en producción)
+// echo "Conectado a $db_nombre como $db_usuario";
 ?>

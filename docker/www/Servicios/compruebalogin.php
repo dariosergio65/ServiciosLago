@@ -1,145 +1,91 @@
 <?php
-
 session_start();
 
 $rutaf = $_SERVER['DOCUMENT_ROOT'] . '/Servicios/includes/funciones.php';
+include($rutaf);
 
-include ($rutaf);
+// ============================================
+// DETECCI”N DE ENTORNO (LOCAL vs PRODUCCI”N)
+// ============================================
+$isLocal = in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost:8085', '127.0.0.1:8085']);
 
-$cuenta=0;
-
-if(isset($_POST['usuario'])){
-
-    $miuser=htmlentities(addslashes($_POST['usuario']));
-
-    $miclave=htmlentities(addslashes($_POST['clave']));
-
-}else{
-
-    die("Algo raro pas√≥ :(");
-
+if ($isLocal) {
+    // ---------- MODO LOCAL (DOCKER) ----------
+    $host = 'db';
+    $user = 'lagoelec_dario';
+    $pass = 'Tq63dsAm6No8';
+    $db   = 'lagoelec_service';
+    $base_url = 'http://localhost:8085';
+} else {
+    // ---------- MODO PRODUCCI”N (lagoelectromecanica.com) ----------
+    $host = 'localhost';
+    $user = 'lagoelec_dario';        // tu usuario real
+    $pass = 'Tq63dsAm6No8';    // ? cambi· por la del servidor
+    $db   = 'lagoelec_service';       // o el nombre real de la BD
+    $base_url = 'https://lagoelectromecanica.com';
 }
 
+// ============================================
+// URLs SEG⁄N ENTORNO
+// ============================================
+$menuadmin = $base_url . '/Servicios/menuadmin.php';
+$menu      = $base_url . '/Servicios/menu.php';
+$login     = $base_url . '/Servicios/login.php';
 
+// ============================================
+// VALIDACI”N DE DATOS DEL FORMULARIO
+// ============================================
+$cuenta = 0;
 
-//$menuadmin= 'https://proyectofull-cac.000webhostapp.com/Servicios/menuadmin.php';
+if (isset($_POST['usuario'], $_POST['clave'])) {
+    $miuser  = htmlentities(addslashes($_POST['usuario']));
+    $miclave = $_POST['clave'];  // No aplicar htmlentities a la clave
+} else {
+    die("Algo raro pasÛ :(");
+}
 
-//$menu= 'https://proyectofull-cac.000webhostapp.com/Servicios/menu.php';
+// ============================================
+// CONEXI”N A LA BASE DE DATOS
+// ============================================
+try {
+    $base = new PDO("mysql:host=$host;dbname=$db;charset=latin1", $user, $pass);
+    $base->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-//$login= 'https://proyectofull-cac.000webhostapp.com/Servicios/login.php';
-
-$menuadmin= 'https://lagoelectromecanica.com/Servicios/menuadmin.php';
-
-$menu= 'https://lagoelectromecanica.com/Servicios/menu.php';
-
-$login= 'https://lagoelectromecanica.com/Servicios/login.php';
-
-
-try{
-
-    $base= new PDO("mysql:host=localhost; dbname=lagoelec_service", "lagoelec_dario", "Tq63dsAm6No8");
-    //$base= new PDO("mysql:host=localhost; dbname=dbbbr8by9ewwt0", "uiedga6qbully");
-
-
-
-    $base->setAttribute (PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-    $base->exec("SET CHARACTER SET utf8");
-
-    $sql="SELECT * FROM usuarios WHERE User= :miuser";
-
-    $resultado=$base->prepare($sql);
-
-// stop2
-
-    $resultado->bindValue(":miuser", $miuser); 
-
-
-
+    // Buscar usuario
+    $sql = "SELECT * FROM usuarios WHERE User = :miuser";
+    $resultado = $base->prepare($sql);
+    $resultado->bindValue(":miuser", $miuser);
     $resultado->execute();
 
-
-
-    while($registro = $resultado->fetch(PDO::FETCH_ASSOC)){
-
-        if(password_verify($miclave, $registro['Clave'])){
-
-            $categoria=$registro['id_categoria'];
-
+    while ($registro = $resultado->fetch(PDO::FETCH_ASSOC)) {
+        if (password_verify($miclave, $registro['Clave'])) {
+            $categoria = $registro['id_categoria'];
             $cuenta++;
-
         }
-
     }
 
+    if ($cuenta != 0) {
+        $_SESSION['ingresado'] = $miuser;
+        useracceso($_SESSION['ingresado'], 'ingreso');
 
-
-    $filas=$cuenta;
-
-
-
-    if($filas != 0){ 
-
-        $_SESSION['ingresado']=$miuser;
-
-        useracceso($_SESSION['ingresado'],'ingreso');
-
-        //header("location: autenticado.php");
-
-        if($categoria==1){ // admin 
-
-            //header("location: menuadmin.php");
-
-            echo '<meta http-equiv="refresh" content="0;url=' . $menuadmin . '" />';
-
-            die();
-
-        }else{ // categorias personal e invitado
-
-            //header("location: menu.php");
-
-            echo '<meta http-equiv="refresh" content="0;url=' . $menu . '" />';
-
-            die();
-
+        if ($categoria == 1) {
+            //echo '<meta http-equiv="refresh" content="0;url=' . $menuadmin . '" />';
+            header("Location: " . $menuadmin);
+        } else {
+            //echo '<meta http-equiv="refresh" content="0;url=' . $menu . '" />';
+            header("Location: " . $menu);
         }
-
-    }
-
-    else{
-
-        $_SESSION['mensaje'] = "Debe ingresar un usuario y contrase√±a v√°lidos.";
-
-        $_SESSION['tipo_mensaje'] = "danger";
-
-        //header("location: login.php");
-
-        echo '<meta http-equiv="refresh" content="0;url=' . $login . '" />';
-
         die();
-
+    } else {
+        $_SESSION['mensaje'] = "Debe ingresar un usuario y contraseÒa v·lidos.";
+        $_SESSION['tipo_mensaje'] = "danger";
+        //echo '<meta http-equiv="refresh" content="0;url=' . $login . '" />';
+        header("Location: " . $login);
+        die();
     }
-
-}
-
-catch(Exception $e){
-
+} catch (Exception $e) {
     die("Error Servicios: " . $e->getMessage());
-
 }
-
-
 
 $resultado->closeCursor();
-
-
-
-?>
-
-
-
-<?php
-
-//nclude ("footer.php")
-
 ?>
