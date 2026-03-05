@@ -171,39 +171,23 @@ function clavevalida($clave,&$error_clave){
     return true;
  }
 
- function claveanterior($usu,$clave){//verifica la clave anterior en los cambios de clave
-     
-    $clave=htmlentities(addslashes($clave)); //para evitar inyección
-    
-    try{
-        $base= new PDO("mysql:host=localhost; dbname=c1600506_task", "c1600506", "pegi45soVA");
-        //$base= new PDO("mysql:host=localhost:3306; dbname=task", "root", "");
-        $base->setAttribute (PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $base->exec("SET CHARACTER SET utf8");
-        $sql="SELECT * FROM usuarios WHERE User= :miuser";
-        $resultado=$base->prepare($sql);
-    
-        $resultado->bindValue(":miuser", $usu); 
-    
-        $resultado->execute();
-    
-        while($registro = $resultado->fetch(PDO::FETCH_ASSOC)){
-            if(password_verify($clave, $registro['Clave'])){
-                return true;
-            }else{
-                return false;
-            }
-        }
-    
-    }
-    catch(Exception $e){
-        die("Error Servicios: " . $e->getMessage());
-    }
-    
-    $resultado->closeCursor();    
- }
+ function claveanterior($usu, $clave) {//verifica la clave anterior en los cambios de clave
+    $rutadb = $_SERVER['DOCUMENT_ROOT'] . '/Servicios/db.php';
+    include($rutadb);
 
- function iniciasivacia(&$variable,$tipo){
+    $clave = htmlentities(addslashes($clave)); //para evitar inyección
+
+    $query = "SELECT Clave FROM usuarios WHERE User = '$usu'";
+    $result = mysqli_query($conn, $query);
+
+    if ($result && mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_assoc($result);
+        return password_verify($clave, $row['Clave']);
+    }
+    return false;
+}//fin de la funcion
+
+function iniciasivacia(&$variable,$tipo){
     //tipos: int, date, decimal, varchar, tinyint
     if ($tipo=='int'){
         if ( is_null($variable) or (!isset($variable)) or is_string($variable) ){ 
@@ -257,7 +241,7 @@ function useracceso ($nombreusuario,$accion='ingreso') { // registra los ingreso
     $resulti = mysqli_query($conn,$sqlinsert);
     mysqli_free_result($resultu); // libero el conjunto de resultados
     
-    mysqli_close($conn); // cierro la conexion
+    //mysqli_close($conn); // cierro la conexion
         
 }// fin de la funcion
 

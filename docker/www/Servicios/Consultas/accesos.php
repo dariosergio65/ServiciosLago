@@ -2,7 +2,7 @@
 session_start();
 if (!isset($_SESSION['ingresado'])){
 	header("location: ../index.php");
-	die();
+	die("no ingresado");
 }
 $rutaf = $_SERVER['DOCUMENT_ROOT'] . '/Servicios/includes/funciones.php';
 include ($rutaf);
@@ -14,13 +14,19 @@ $pantalla = 'cantservicios0';//ojo al cambiar el nombre del archivo php
 $r=comprobar($usuario,$pantalla);
 if($r=='disabled'){
     header ("location: " . $rutaindex);
-    die();
+    die("no comprobado");
 }
 $rutadb = $_SERVER['DOCUMENT_ROOT'] . '/Servicios/db.php';
 $rutaheader = $_SERVER['DOCUMENT_ROOT'] . '/Servicios/includes/header.php';
 include ($rutadb);
 include ($rutaheader); 
 $esta = $_SERVER['PHP_SELF'];
+if (!$conn) {
+    die("Error de conexión DB: " . mysqli_connect_error());
+}
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 //$rutaborrar = $_SERVER['DOCUMENT_ROOT'] . '/servicios/bajas/borraagen.php'; aca no se borra nada
 ?>
 
