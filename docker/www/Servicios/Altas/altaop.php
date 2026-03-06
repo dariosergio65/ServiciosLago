@@ -85,8 +85,8 @@ if (isset($_POST['cargaop'])) {
                 <table class="table table-bordered">
                     <thead class="thead-cel" style="text-align:center">
                         <tr>
-                            <th colspan=2 width=50%>OP: <input text="op" name="op" value="" style="width: 100%" placeholder="Número de OP" required></th>
-                            <th colspan=2>OC: <input text="oc" name="oc" value="" style="width: 100%" placeholder="Número de OC"></th>
+                            <th colspan=2 width=50%>OP: <input text="op" name="op" value="" style="width: 100%" placeholder="NÃºmero de OP" required></th>
+                            <th colspan=2>OC: <input text="oc" name="oc" value="" style="width: 100%" placeholder="NÃºmero de OC"></th>
                         </tr>
                     </thead>
                         <tbody>
