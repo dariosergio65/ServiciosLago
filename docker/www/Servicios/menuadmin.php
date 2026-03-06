@@ -32,6 +32,7 @@ $rabmusers  = '/Servicios/abmb/usuarios.php';
 $rpermisos = '/Servicios/abmb/permisos.php';
 $rrecarga = '/Servicios/Modif/recarga.php';
 $rconacc = '/Servicios/Consultas/accesos.php';
+//$rconacc = '/Servicios/Consultas/a.php';
 
 ?>
 <?php
